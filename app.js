@@ -148,7 +148,7 @@ function loadStore() {
   try {
     const r = localStorage.getItem(STORE_KEY);
     if (r) return JSON.parse(r);
-  } catch (e) {}
+  } catch (e) { }
   // migrate from v2 / v1
   for (const OLD of ["ironledger_v2", "ironledger_v1"]) {
     try {
@@ -169,7 +169,7 @@ function loadStore() {
         else store.exercises.push(e);
       });
       return store;
-    } catch (e) {}
+    } catch (e) { }
   }
   return freshStore();
 }
@@ -187,7 +187,7 @@ function syncToDB() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(store),
-    }).catch(() => {});
+    }).catch(() => { });
   }, 250);
 }
 let store = freshStore(); // populated asynchronously from the server in initApp()
@@ -560,8 +560,8 @@ function buildWeightOverlay(exName, input) {
   let nearby =
     anchor != null
       ? std
-          .filter((w) => w >= anchor * 0.7 && w <= anchor * 1.5)
-          .slice(0, 12)
+        .filter((w) => w >= anchor * 0.7 && w <= anchor * 1.5)
+        .slice(0, 12)
       : std.slice(0, 12);
   if (anchor != null && !nearby.includes(anchor)) nearby.push(anchor);
   nearby.sort((a, b) => a - b);
@@ -876,10 +876,10 @@ document
     if (existing) {
       toast(
         "Already logged " +
-          ex +
-          " on " +
-          date +
-          " — use ✏ in history to edit it",
+        ex +
+        " on " +
+        date +
+        " — use ✏ in history to edit it",
       );
       return;
     }
@@ -1379,8 +1379,8 @@ function buildInsights() {
     pct:
       vols[g.id].last > 0 && vols[g.id].this > 0
         ? Math.round(
-            ((vols[g.id].this - vols[g.id].last) / vols[g.id].last) * 100,
-          )
+          ((vols[g.id].this - vols[g.id].last) / vols[g.id].last) * 100,
+        )
         : null,
   }))
     .filter((x) => x.pct !== null)
@@ -1487,21 +1487,80 @@ function loadProfileForm() {
   document.getElementById("p-sex").value = p.sex || "m";
   document.getElementById("p-units").value = p.units || "kg";
 }
-document
-  .getElementById("save-profile-btn")
+
+// runs this when user press save profile button
+function saveProfile() {
+  // Validation for profile form
+  const weightText = document.getElementById("p-weight").value.trim();
+  const heightText = document.getElementById("p-height").value.trim();
+  const ageText = document.getElementById("p-age").value.trim();
+
+  // Convert empty fields to null and other values to numbers
+  const weight = weightText === "" ? null : Number(weightText);
+  const height = heightText === "" ? null : Number(heightText);
+  const age = ageText === "" ? null : Number(ageText);
+
+  // Validate weight
+  if (weight !== null && (!Number.isFinite(weight) || weight < 20 || weight > 500)) {
+    toast("Weight must be between 20 and 500.");
+    document.getElementById("p-weight").value = "";
+    return;
+  }
+
+  // Validate height
+  if (height !== null && (!Number.isFinite(height) || height < 60 || height > 250)) {
+    toast("Height must be between 60 and 250.");
+    document.getElementById("p-height").value = "";
+    return;
+  }
+
+  // Validate age
+  if (age !== null && (!Number.isInteger(age) || age < 5 || age > 120)) {
+    toast("Age must be a whole number between 5 and 120.");
+    document.getElementById("p-age").value = "";
+    return;
+  }
+
+  // Save profile
+  store.profile = {
+    weight: weight,
+    height: height,
+    age: age,
+    sex: document.getElementById("p-sex").value,
+    units: document.getElementById("p-units").value
+  };
+
+  save();
+  toast("Profile saved");
+}
+
+// Save Profile button
+document.getElementById("save-profile-btn")
+  .addEventListener("click", saveProfile);
+
+// Reset Profile button
+document.getElementById("reset-profile-btn")
   .addEventListener("click", () => {
+    if (!confirm("Are you sure you want to reset your profile?")) {
+      return;
+    }
+    document.getElementById("p-weight").value = "";
+    document.getElementById("p-height").value = "";
+    document.getElementById("p-age").value = "";
+    document.getElementById("p-sex").value = "m";
+    document.getElementById("p-units").value = "kg";
     store.profile = {
-      weight:
-        parseFloat(document.getElementById("p-weight").value) || null,
-      height:
-        parseFloat(document.getElementById("p-height").value) || null,
-      age: parseInt(document.getElementById("p-age").value) || null,
-      sex: document.getElementById("p-sex").value,
-      units: document.getElementById("p-units").value,
+      weight: null,
+      height: null,
+      age: null,
+      sex: "m",
+      units: "kg"
     };
+
     save();
-    toast("Profile saved");
+    toast("Profile reset");
   });
+
 
 /* ═══════════════════════════════════════════
    USER CHIP + DROPDOWN + EDIT PROFILE MODAL
@@ -1570,7 +1629,7 @@ document.getElementById("edit-save").addEventListener("click", async () => {
 
 // Logout
 document.getElementById("menu-logout").addEventListener("click", async () => {
-  await fetch("api/logout.php", { method: "POST" }).catch(() => {});
+  await fetch("api/logout.php", { method: "POST" }).catch(() => { });
   window.location.href = "login.php";
 });
 
@@ -1650,7 +1709,7 @@ async function initApp() {
     // Fall back to localStorage cache on network error.
     const lsRaw = localStorage.getItem(STORE_KEY);
     if (lsRaw) {
-      try { store = JSON.parse(lsRaw); } catch {}
+      try { store = JSON.parse(lsRaw); } catch { }
     }
     _dbReady = false;
   }
