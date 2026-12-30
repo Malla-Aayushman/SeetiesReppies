@@ -33,7 +33,7 @@ if (current_user_id() !== null) {
           <!--  using this from we will validate the user input  -->
         <form id="auth-form" novalidate>
           <label class="auth-label" for="username">Username</label>
-          <input class="auth-input" type="text" id="username" autocomplete="username" placeholder="3–60 characters" required />
+          <input class="auth-input" type="text" id="username" autocomplete="username" placeholder="4–20 characters" required />
 
           <label class="auth-label" for="password">Password</label>
           <input class="auth-input" type="password" id="password" autocomplete="new-password" placeholder="At least 4 characters" required />
